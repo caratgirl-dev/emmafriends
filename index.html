@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Une lettre t'attend ✨</title>
+  <meta name="description" content="Une lettre de fin d'année est cachée pour toi dans cette chambre.">
+  <meta property="og:title" content="Une lettre t'attend ✨">
+  <meta property="og:description" content="Une lettre de fin d'année est cachée pour toi dans cette chambre.">
+  <meta property="og:image" content="/chambre.jpg">
+  <meta name="theme-color" content="#2e3866">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✉️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Gaegu:wght@400;700&family=Permanent+Marker&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Filtres SVG partagés : papier déchiré + contour d'autocollant -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="dechire" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="4" result="b"/>
+        <feDisplacementMap in="SourceGraphic" in2="b" scale="7"/>
+      </filter>
+      <pattern id="vichy" width="18" height="18" patternUnits="userSpaceOnUse">
+        <rect width="18" height="18" fill="#f4d3d3"/>
+        <rect width="9" height="18" fill="#c0505a" opacity=".42"/>
+        <rect width="18" height="9" fill="#c0505a" opacity=".42"/>
+      </pattern>
+      <filter id="sticker" x="-20%" y="-20%" width="140%" height="140%">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="6" result="d"/>
+        <feFlood flood-color="#fff"/>
+        <feComposite in2="d" operator="in" result="blanc"/>
+        <feDropShadow in="blanc" dx="0" dy="3" stdDeviation="3" flood-color="#5b3f86" flood-opacity=".28" result="ombre"/>
+        <feMerge><feMergeNode in="ombre"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+  </svg>
+
+
+  <!-- ===================== INTRO : bienvenue + chargement ===================== -->
+  <div id="intro" aria-live="polite">
+    <div class="rideau gauche"></div>
+    <div class="rideau droite"></div>
+    <div class="coeurs-flottants" id="coeurs-flottants" aria-hidden="true"></div>
+
+    <div class="intro-phase actif" id="intro-bienvenue">
+      <div class="intro-chat" data-intro-chat="content"></div>
+      <p class="intro-petit">Bienvenue dans</p>
+      <h1 class="intro-titre" id="intro-titre">la chambre</h1>
+      <p class="intro-deco" aria-hidden="true">♡ ✦ ♡</p>
+      <p class="intro-astuce">touche l'écran pour entrer</p>
+    </div>
+
+    <div class="intro-phase" id="intro-chargement">
+      <div class="manege" aria-hidden="true">
+        <div class="orbite"><span>♥</span><span>✦</span><span>♥</span><span>✦</span><span>♥</span><span>✦</span></div>
+        <div class="chat-tourne" data-intro-chat="heureux"></div>
+        <div class="ombre"></div>
+      </div>
+      <p class="intro-charge" id="intro-charge">On range la chambre…</p>
+      <div class="intro-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="intro-barre"><span id="intro-progres"></span></div>
+      <p class="intro-pourcent" id="intro-pourcent">0 %</p>
+    </div>
+  </div>
+
+  <!-- ===================== LA CHAMBRE ===================== -->
+  <div id="scene">
+    <div id="chambre">
+      <img src="chambre.jpg" alt="Une chambre cosy un soir de réveillon, pleine de petits objets" draggable="false">
+      <canvas id="fenetre" aria-hidden="true"></canvas>
+      <div id="objets"></div>
+    </div>
+  </div>
+
+  <header class="bandeau"><p id="bandeau-texte">Une lettre est cachée pour chacune ✨</p></header>
+  <p id="toast" class="toast" role="status" aria-live="polite"></p>
+
+  <!-- ===================== LE CARNET (scrapbook) ===================== -->
+  <div id="scrap" hidden>
+    <div class="carnet" id="carnet">
+      <div class="deco" aria-hidden="true">
+        <svg class="coin coin-a" viewBox="0 0 100 100" preserveAspectRatio="none"><path filter="url(#dechire)" d="M0 0H100C92 18 78 22 70 38C60 58 40 52 28 70C18 84 10 92 0 100Z"/></svg>
+        <svg class="coin coin-b" viewBox="0 0 100 100" preserveAspectRatio="none"><path filter="url(#dechire)" d="M100 100H0C10 84 24 80 32 64C42 44 62 50 74 32C84 18 90 8 100 0Z"/></svg>
+        <div id="etoiles"></div>
+        <div class="guirlande"><svg viewBox="0 0 100 10" preserveAspectRatio="none"><path id="fil" fill="none" stroke="#5a3a30" stroke-width=".25" vector-effect="non-scaling-stroke"/></svg><div id="ampoules"></div></div>
+      </div>
+
+      <button type="button" class="quitter" id="quitter" aria-label="Retour à la chambre">‹ La chambre</button>
+
+      <!-- 0. Patiente -->
+      <section class="ec" data-ecran="patiente"><div class="perso" data-chien="dort"></div><h2>Chut… je cherche ta lettre</h2></section>
+
+      <!-- 1. Clavier -->
+      <section class="ec ec-clavier" data-ecran="clavier">
+        <div class="moitie">
+          <div class="medaillon"><svg class="festons" viewBox="0 0 200 200" aria-hidden="true"><path id="festons"/></svg><div class="rond" data-chien="heureux"></div></div>
+          <p class="pour">une lettre pour <span id="pour-prenom"></span></p>
+        </div>
+        <div class="panneau">
+          <svg class="fond-papier" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path filter="url(#dechire)" d="M14 0C4 14 16 28 8 44C2 58 14 70 6 84C3 92 8 96 10 100H100V0Z"/></svg>
+          <p class="consigne">Entre le code secret</p>
+          <div class="cases" id="cases" aria-live="polite"><span></span><span></span><span></span><span></span></div>
+          <div class="pave" id="pave"></div>
+          <button type="button" class="bouton" id="deverrouiller" hidden>Déverrouiller</button>
+        </div>
+      </section>
+
+      <!-- 2. Mauvais code -->
+      <section class="ec" data-ecran="faux">
+        <h2 class="gros">Code incorrect !</h2>
+        <div class="perso" data-chien="perplexe"></div>
+        <button type="button" class="bouton" data-aller="clavier">Réessayer</button>
+      </section>
+
+      <!-- 3. Question -->
+      <section class="ec" data-ecran="question">
+        <h2>Coucou <span class="prenom-ici"></span> ! J'ai préparé un truc pour toi,<br>tu veux voir ?</h2>
+        <div class="perso" data-chien="heureux"></div>
+        <div class="rangee">
+          <button type="button" class="bouton" data-aller="oui">Oui</button>
+          <button type="button" class="bouton" data-aller="non" id="bouton-non">Non</button>
+        </div>
+      </section>
+
+      <!-- 4. Non -->
+      <section class="ec" data-ecran="non">
+        <h2 class="gros">Sérieusement ?! Comment oses-tu… hmph</h2>
+        <div class="perso" data-chien="fache"></div>
+        <button type="button" class="bouton" data-aller="question">Revenir</button>
+      </section>
+
+      <!-- 5. Oui -->
+      <section class="ec" data-ecran="oui">
+        <div class="coeur"><svg viewBox="0 0 200 180" aria-hidden="true"><path d="M100 172C40 128 6 96 6 56C6 26 30 6 58 6C78 6 92 18 100 32C108 18 122 6 142 6C170 6 194 26 194 56C194 96 160 128 100 172Z"/></svg><div class="perso" data-chien="content"></div></div>
+        <h2>Bonne réponse 🌻</h2>
+        <button type="button" class="bouton" data-aller="titre">Clique</button>
+      </section>
+
+      <!-- 6. Bonne année -->
+      <section class="ec ec-titre" data-ecran="titre">
+        <div class="ransom" id="ransom-haut"></div>
+        <div class="polaroid" id="polaroid"><div class="cadre" id="polaroid-image"></div><p id="polaroid-legende"></p></div>
+        <div class="ransom" id="ransom-bas"></div>
+        <div class="perso mini fete" data-chien="fete"></div>
+        <button type="button" class="suivant" data-aller="menu">Suivant ›</button>
+      </section>
+
+      <!-- 7. Menu -->
+      <section class="ec" data-ecran="menu">
+        <h2>Clique sur chaque objet pour l'ouvrir</h2>
+        <div class="items">
+          <button type="button" class="item" data-aller="souvenirs" id="item-souvenirs"><span class="dessin" data-dessin="appareil"></span><span>Souvenirs</span></button>
+          <button type="button" class="item" data-aller="lettre" id="item-lettre"><span class="dessin" data-dessin="enveloppe"></span><span>Ta lettre</span></button>
+          <button type="button" class="item" data-aller="chanson" id="item-chanson"><span class="dessin" data-dessin="vinyle"></span><span>Ta chanson</span></button>
+        </div>
+        <button type="button" class="suivant" data-aller="voeu">Suivant ›</button>
+      </section>
+
+      <!-- 8. Souvenirs -->
+      <section class="ec ec-souvenirs" data-ecran="souvenirs">
+        <h2 class="arcenciel">Souvenirs</h2>
+        <div class="recherche"><span>Moments avec toi ❤️</span><span aria-hidden="true">🔍</span></div>
+        <div class="grille" id="grille"></div>
+        <button type="button" class="suivant gauche" data-aller="menu">‹ Retour</button>
+        <div class="loupe" id="loupe" hidden>
+          <button type="button" class="nav" id="loupe-prec" aria-label="Photo précédente">‹</button>
+          <img id="loupe-img" alt="">
+          <button type="button" class="nav" id="loupe-suiv" aria-label="Photo suivante">›</button>
+          <button type="button" class="fermer-loupe" id="loupe-fermer" aria-label="Fermer">×</button>
+        </div>
+      </section>
+
+      <!-- 9. Chanson -->
+      <section class="ec ec-chanson" data-ecran="chanson">
+        <div class="lecteur">
+          <div class="video" id="video"><div class="vinyle"><span></span></div><div class="infos"><p class="video-titre" id="chanson-titre"></p><p class="video-artiste" id="chanson-artiste"></p></div></div>
+          <div class="barre"><span></span></div>
+          <div class="commandes"><span>⇄</span><span>⏮</span><button type="button" id="lecture" aria-label="Écouter">▶</button><span>⏭</span><span>↻</span></div>
+          <a class="lien-chanson" id="lien-chanson" target="_blank" rel="noopener">Écouter la chanson ↗</a>
+        </div>
+        <div class="perso mini coin-perso" data-chien="content"></div>
+        <button type="button" class="suivant gauche" data-aller="menu">‹ Retour</button>
+      </section>
+
+      <!-- 10. Lettre -->
+      <section class="ec ec-lettre" data-ecran="lettre">
+        <article class="feuille">
+          <p class="feuille-entete" id="lettre-entete"></p>
+          <div id="lettre-corps"></div>
+          <p class="feuille-signature" id="lettre-signature"></p>
+        </article>
+        <button type="button" class="suivant gauche" data-aller="menu">‹ Retour</button>
+      </section>
+
+      <!-- 11. Vœu -->
+      <section class="ec" data-ecran="voeu">
+        <h2 class="voeu" id="voeu"></h2>
+        <div class="perso" data-chien="heureux"></div>
+        <div class="rangee">
+          <button type="button" class="bouton" data-aller="menu">Revoir</button>
+          <button type="button" class="bouton" id="fin">Retour à la chambre</button>
+        </div>
+      </section>
+    </div>
+    <canvas id="confettis" aria-hidden="true"></canvas>
+  </div>
+
+  <noscript><p class="noscript">Active JavaScript pour ouvrir ta lettre ✉️</p></noscript>
+  <script src="app.js" type="module"></script>
+</body>
+</html>
