@@ -7,7 +7,11 @@
   <meta name="description" content="Une lettre de fin d'année est cachée pour toi dans cette chambre.">
   <meta property="og:title" content="Une lettre t'attend ✨">
   <meta property="og:description" content="Une lettre de fin d'année est cachée pour toi dans cette chambre.">
-  <meta property="og:image" content="/chambre.jpg">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#2e3866">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✉️</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,6 +32,8 @@
         <rect width="9" height="18" fill="#c0505a" opacity=".42"/>
         <rect width="18" height="9" fill="#c0505a" opacity=".42"/>
       </pattern>
+      <linearGradient id="cristal-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0e6"/><stop offset="1" stop-color="#e8788a"/></linearGradient>
+      <linearGradient id="cristal-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7a3b1"/><stop offset="1" stop-color="#b8323f"/></linearGradient>
       <filter id="sticker" x="-20%" y="-20%" width="140%" height="140%">
         <feMorphology in="SourceAlpha" operator="dilate" radius="6" result="d"/>
         <feFlood flood-color="#fff"/>
@@ -69,13 +75,31 @@
   <div id="scene">
     <div id="chambre">
       <img src="chambre.jpg" alt="Une chambre cosy un soir de réveillon, pleine de petits objets" draggable="false">
+      <div id="obscurite" aria-hidden="true"></div>
+      <canvas id="neige" aria-hidden="true"></canvas>
       <canvas id="fenetre" aria-hidden="true"></canvas>
+      <div id="vie" aria-hidden="true"></div>
+      <div id="tableau-chambre" aria-hidden="true"></div>
+      <div id="surprises"></div>
+      <button type="button" id="bouton-tableau" class="bouton-tableau" aria-label="Le tableau des lettres ouvertes" hidden></button>
       <div id="objets"></div>
     </div>
   </div>
 
   <header class="bandeau"><p id="bandeau-texte">Une lettre est cachée pour chacune ✨</p></header>
   <p id="toast" class="toast" role="status" aria-live="polite"></p>
+  <button type="button" id="bouton-son" class="bouton-son" aria-label="Activer le son" aria-pressed="false"><span aria-hidden="true">🔇</span></button>
+  <div id="notifs" class="notifs" role="status" aria-live="polite"></div>
+
+  <!-- ===================== LE TABLEAU DES LETTRES OUVERTES ===================== -->
+  <div id="modale-tableau" class="modale-tableau" hidden>
+    <div class="liege">
+      <button type="button" class="fermer-tableau" id="fermer-tableau" aria-label="Fermer">×</button>
+      <h2>Le tableau des lettres 📌</h2>
+      <p class="liege-compte" id="liege-compte"></p>
+      <ul class="liege-grille" id="liege-grille"></ul>
+    </div>
+  </div>
 
   <!-- ===================== LE CARNET (scrapbook) ===================== -->
   <div id="scrap" hidden>
@@ -112,6 +136,27 @@
         <h2 class="gros">Code incorrect !</h2>
         <div class="perso" data-chien="perplexe"></div>
         <button type="button" class="bouton" data-aller="clavier">Réessayer</button>
+      </section>
+
+      <!-- 2 bis. Fiche de l'amie, façon jeu de simulation -->
+      <section class="ec ec-fiche" data-ecran="fiche">
+        <div class="fiche">
+          <div class="fiche-gauche">
+            <div class="cristal-flottant" data-cristal></div>
+            <div class="portrait"><div class="cadre" id="fiche-portrait"></div></div>
+            <p class="fiche-nom" id="fiche-nom"></p>
+            <p class="humeur"><span class="humeur-pastille"></span><span id="fiche-humeur"></span></p>
+          </div>
+          <div class="fiche-droite">
+            <p class="fiche-titre">Traits</p>
+            <ul class="traits" id="fiche-traits"></ul>
+            <p class="fiche-titre">Aspiration <span class="annee-ici"></span></p>
+            <p class="aspiration" id="fiche-aspiration"></p>
+            <p class="fiche-titre">Jauges</p>
+            <ul class="jauges" id="fiche-jauges"></ul>
+          </div>
+        </div>
+        <button type="button" class="suivant" data-aller="question" id="fiche-suivant">Continuer ›</button>
       </section>
 
       <!-- 3. Question -->
@@ -154,6 +199,7 @@
           <button type="button" class="item" data-aller="souvenirs" id="item-souvenirs"><span class="dessin" data-dessin="appareil"></span><span>Souvenirs</span></button>
           <button type="button" class="item" data-aller="lettre" id="item-lettre"><span class="dessin" data-dessin="enveloppe"></span><span>Ta lettre</span></button>
           <button type="button" class="item" data-aller="chanson" id="item-chanson"><span class="dessin" data-dessin="vinyle"></span><span>Ta chanson</span></button>
+          <button type="button" class="item" data-aller="vocal" id="item-vocal" hidden><span class="dessin" data-dessin="cassette"></span><span id="item-vocal-texte">Un mot vocal</span></button>
         </div>
         <button type="button" class="suivant" data-aller="voeu">Suivant ›</button>
       </section>
@@ -184,8 +230,22 @@
         <button type="button" class="suivant gauche" data-aller="menu">‹ Retour</button>
       </section>
 
+      <!-- 9 bis. Vocal -->
+      <section class="ec ec-vocal" data-ecran="vocal">
+        <h2 id="vocal-titre">Un petit mot pour toi</h2>
+        <div class="cassette-grande" data-dessin="cassette"></div>
+        <div class="lecteur-vocal">
+          <button type="button" id="vocal-lecture" class="rond-lecture" aria-label="Écouter">▶</button>
+          <div class="onde" id="vocal-onde" aria-hidden="true"></div>
+          <span class="vocal-temps" id="vocal-temps">0:00</span>
+        </div>
+        <audio id="vocal-audio" preload="none"></audio>
+        <button type="button" class="suivant gauche" data-aller="menu">‹ Retour</button>
+      </section>
+
       <!-- 10. Lettre -->
       <section class="ec ec-lettre" data-ecran="lettre">
+        <button type="button" class="tout-afficher" id="tout-afficher">Tout afficher ⏩</button>
         <article class="feuille">
           <p class="feuille-entete" id="lettre-entete"></p>
           <div id="lettre-corps"></div>
@@ -196,8 +256,13 @@
 
       <!-- 11. Vœu -->
       <section class="ec" data-ecran="voeu">
-        <h2 class="voeu" id="voeu"></h2>
-        <div class="perso" data-chien="heureux"></div>
+        <p class="consigne-gratter" id="consigne-gratter">Gratte le ticket pour découvrir ton vœu ✨</p>
+        <div class="ticket" id="ticket">
+          <h2 class="voeu" id="voeu"></h2>
+          <canvas id="grattage" aria-label="Zone à gratter" role="img"></canvas>
+          <button type="button" class="reveler" id="reveler">Révéler sans gratter</button>
+        </div>
+        <div class="perso mini" data-chien="heureux"></div>
         <div class="rangee">
           <button type="button" class="bouton" data-aller="menu">Revoir</button>
           <button type="button" class="bouton" id="fin">Retour à la chambre</button>
@@ -206,6 +271,12 @@
     </div>
     <canvas id="confettis" aria-hidden="true"></canvas>
   </div>
+
+  <!-- Paillettes qui suivent la souris / le doigt -->
+  <canvas id="paillettes" aria-hidden="true"></canvas>
+
+  <!-- Mot secret (les 7 surprises trouvées) -->
+  <div id="postit-grand" class="postit-grand" hidden><div class="postit-papier"><p id="postit-texte"></p><p class="postit-signe" id="postit-signe"></p><small>touche pour fermer</small></div></div>
 
   <noscript><p class="noscript">Active JavaScript pour ouvrir ta lettre ✉️</p></noscript>
   <script src="app.js" type="module"></script>
