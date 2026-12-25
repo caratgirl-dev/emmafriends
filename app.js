@@ -33,6 +33,10 @@ const enc = new TextEncoder();
 const dec = new TextDecoder();
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Sur téléphone, tout va un peu plus lentement pour avoir le temps de lire et de profiter
+const mobile = matchMedia("(pointer: coarse)").matches;
+const LENT = mobile ? 1.6 : 1.25;
+document.documentElement.style.setProperty("--lent", LENT);
 const stock = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },
@@ -194,7 +198,7 @@ function ransom(el, texte, depart = 0) {
     if (ch === " ") { s.className = "espace"; el.append(s); return; }
     const f = fonds[(k * 5 + depart) % fonds.length];
     s.textContent = ch;
-    s.style.cssText = `background:${f};color:${sombres.includes(f) ? "#fffaf0" : "#3a2420"};font-family:"${polices[(k * 7 + depart) % polices.length]}",serif;transform:rotate(${((k * 37 + depart * 13) % 17) - 8}deg);animation-delay:${0.1 + (depart + k) * 0.06}s`;
+    s.style.cssText = `background:${f};color:${sombres.includes(f) ? "#fffaf0" : "#3a2420"};font-family:"${polices[(k * 7 + depart) % polices.length]}",serif;transform:rotate(${((k * 37 + depart * 13) % 17) - 8}deg);animation-delay:${0.15 + (depart + k) * 0.09 * LENT}s`;
     el.append(s);
   });
 }
@@ -272,7 +276,8 @@ function parallaxe() {
 }
 
 // =================== Notifications (façon jeu de simulation) ===================
-function notif({ icone = "✨", titre = "", texte = "", c = "#f4d3d3", duree = 4600 } = {}) {
+function notif({ icone = "✨", titre = "", texte = "", c = "#f4d3d3", duree = 5200 } = {}) {
+  duree *= LENT;
   const n = document.createElement("div");
   n.className = "notif";
   n.style.setProperty("--c", c);
@@ -307,7 +312,7 @@ function bulle(texte, x, y) {
   const b = document.createElement("span");
   b.className = "bulle"; b.textContent = texte;
   placer(b, x, y);
-  setTimeout(() => b.remove(), 2900);
+  setTimeout(() => b.remove(), 2900 * LENT);
 }
 function envol(symboles, x, y, n = 6) {
   for (let k = 0; k < n; k++) {
@@ -746,7 +751,7 @@ async function preparerFiche() {
   f.traits.forEach((t, k) => {
     const li = document.createElement("li");
     li.textContent = t;
-    li.style.animationDelay = `${0.3 + k * 0.15}s`;
+    li.style.animationDelay = `${(0.4 + k * 0.22) * LENT}s`;
     traits.append(li);
   });
   const portrait = $("#fiche-portrait");
@@ -765,7 +770,7 @@ async function preparerFiche() {
     return { li, val: Math.max(0, Math.min(100, +val || 0)) };
   });
   // les jauges se remplissent une par une, avec un petit son qui monte
-  let t = 700;
+  let t = 900 * LENT;
   lignes.forEach(({ li, val }) => {
     animJauges.push(setTimeout(() => {
       li.querySelector(".jauge span").style.width = `${val}%`;
@@ -783,9 +788,9 @@ async function preparerFiche() {
           li.append(plus);
           setTimeout(() => plus.remove(), 1300);
         }
-      }, 28);
+      }, 28 * LENT);
     }, t));
-    t += 850;
+    t += 900 * LENT;
   });
   animJauges.push(setTimeout(() => {
     notif({ icone: "💞", titre: "Nouvelle relation débloquée", texte: f.relation, c: "#f4d3d3", duree: 5200 });
@@ -874,11 +879,11 @@ function preparerLettre() {
 
   $("#tout-afficher").hidden = false;
   const total = paras.join("").length || 1;
-  const pas = Math.max(14, Math.min(40, 24000 / total));
+  const pas = Math.max(22, Math.min(55, (mobile ? 42000 : 34000) / total));
   let i = 0, j = 0;
   ecriture = setInterval(() => {
     if (i >= paras.length) return finEcriture();
-    j = Math.min(paras[i].length, j + (pas < 18 ? 2 : 1));
+    j = Math.min(paras[i].length, j + 1);
     ps[i].textContent = paras[i].slice(0, j);
     ps[i].append(plume);
     if (j % 5 === 0) son.jouer("plume");
@@ -1039,12 +1044,12 @@ function confettis(n = 100) {
   (function boucle() {
     ctx.clearRect(0, 0, cv.width, cv.height);
     for (const q of p) {
-      q.x += q.vx; q.y += q.vy; q.vy += 0.35 * dpr; q.vx *= 0.985; q.r += q.vr;
+      q.x += q.vx; q.y += q.vy; q.vy += 0.22 * dpr; q.vx *= 0.985; q.r += q.vr;
       ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.r); ctx.fillStyle = q.c;
       formes[q.f](q.t);
       ctx.restore();
     }
-    if (++vie < 200) requestAnimationFrame(boucle); else ctx.clearRect(0, 0, cv.width, cv.height);
+    if (++vie < 300) requestAnimationFrame(boucle); else ctx.clearRect(0, 0, cv.width, cv.height);
   })();
 }
 
@@ -1093,7 +1098,7 @@ function lettresAnimees(el, morceaux) {
       [...mot].forEach((ch) => {
         const s = document.createElement("span");
         s.textContent = ch;
-        s.style.animationDelay = `${0.45 + k++ * 0.06}s`;
+        s.style.animationDelay = `${0.5 + k++ * 0.06 * LENT}s`;
         m.append(s);
       });
       el.append(m, " ");
@@ -1122,7 +1127,7 @@ async function intro(chargement) {
   let passer;
   const clic = new Promise((r) => (passer = r));
   el.addEventListener("click", () => { passer(); if (!son.coupe) son.activer().then(majBoutonSon); }, { once: true });
-  await Promise.race([attendre(reduit ? 900 : 3200), clic]);
+  await Promise.race([attendre(reduit ? 900 : 3600 * LENT), clic]);
 
   // 2. Chargement avec le chat qui tourne
   $("#intro-bienvenue").classList.remove("actif");
@@ -1141,7 +1146,7 @@ async function intro(chargement) {
     majBarre(p);
     requestAnimationFrame(avance);
   })();
-  await Promise.all([chargement, attendre(reduit ? 400 : 2200)]);
+  await Promise.all([chargement, attendre(reduit ? 400 : 2600 * LENT)]);
   fini = true;
   clearInterval(phrase);
   majBarre(100);
@@ -1151,7 +1156,7 @@ async function intro(chargement) {
   // 3. Les rideaux s'ouvrent sur la chambre
   el.classList.add("ouvert");
   document.body.classList.add("pret");
-  await attendre(1200);
+  await attendre(1300 * LENT);
   el.remove();
 }
 
@@ -1164,7 +1169,7 @@ async function finAvecRideaux() {
   document.body.append(f);
   son.jouer("whoosh");
   requestAnimationFrame(() => requestAnimationFrame(() => f.classList.add("ferme")));
-  await attendre(1150);
+  await attendre(1250 * LENT);
   fermerCarnet();
   const phase = f.querySelector(".intro-phase");
   lettresAnimees(phase.querySelector(".intro-titre"), [{ texte: `Bonne année ${annee}` }]);
@@ -1175,12 +1180,12 @@ async function finAvecRideaux() {
   let passer;
   const clic = new Promise((r) => (passer = r));
   f.addEventListener("click", () => passer(), { once: true });
-  await Promise.race([attendre(4200), clic]);
+  await Promise.race([attendre(4500 * LENT), clic]);
   phase.classList.remove("actif");
   await attendre(350);
   f.classList.remove("ferme");
   son.jouer("whoosh");
-  await attendre(1200);
+  await attendre(1300 * LENT);
   f.remove();
 }
 

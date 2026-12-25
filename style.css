@@ -171,7 +171,7 @@ body.pret .bandeau { visibility: visible; animation: descend .8s .2s cubic-bezie
   box-shadow: 0 30px 80px rgba(0,0,0,.5);
   container-type: size;
   color: var(--violet-texte);
-  animation: pop .6s cubic-bezier(.2,.85,.3,1.08) both;
+  animation: pop calc(.7s * var(--lent, 1)) cubic-bezier(.2,.85,.3,1.08) both;
 }
 /* le carnet "sort" de l'objet cliqué dans la chambre */
 @keyframes pop { from { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) scale(.06) rotate(-6deg); } 60% { opacity: 1; } }
@@ -219,7 +219,7 @@ body.pret .bandeau { visibility: visible; animation: descend .8s .2s cubic-bezie
   padding: 8cqmin 8cqmin;
   text-align: center;
 }
-.ec.actif { display: flex; animation: entre .5s cubic-bezier(.2,.8,.3,1.15) both; }
+.ec.actif { display: flex; animation: entre calc(.6s * var(--lent, 1)) cubic-bezier(.2,.8,.3,1.15) both; }
 @keyframes entre { from { opacity: 0; transform: translateY(12px) scale(.98); } }
 
 .ec h2 {
@@ -361,7 +361,7 @@ body.pret .bandeau { visibility: visible; animation: descend .8s .2s cubic-bezie
   display: inline-block;
   padding: .06em .14em .1em;
   box-shadow: 1px 2px 4px rgba(0,0,0,.18);
-  animation: tombe .5s cubic-bezier(.2,.9,.3,1.3) both;
+  animation: tombe calc(.6s * var(--lent, 1)) cubic-bezier(.2,.9,.3,1.3) both;
 }
 .ransom .espace { width: .35em; box-shadow: none; background: none !important; }
 @keyframes tombe { from { opacity: 0; transform: translateY(-30px) rotate(-20deg) scale(.6); } }
@@ -539,7 +539,7 @@ body.pret .bandeau { visibility: visible; animation: descend .8s .2s cubic-bezie
   background:
     repeating-linear-gradient(90deg, rgba(255,255,255,.22) 0 26px, rgba(168,67,79,.07) 26px 60px, rgba(255,255,255,.12) 60px 80px),
     radial-gradient(ellipse at 50% 30%, #fff1ee, #f7d6da 55%, #eeb9c1);
-  transition: transform 1.1s cubic-bezier(.7,0,.25,1);
+  transition: transform calc(1.2s * var(--lent, 1)) cubic-bezier(.7,0,.25,1);
 }
 .rideau::after {
   content: ""; position: absolute; top: 0; bottom: 0; width: 26px;
@@ -777,7 +777,7 @@ body.tamise .halo-lampe { width: 20cqw; margin: -10cqw 0 0 -10cqw; }
   white-space: nowrap;
   box-shadow: 0 6px 18px rgba(0,0,0,.25);
   pointer-events: none;
-  animation: bulle 2.8s cubic-bezier(.2,.9,.3,1.3) forwards;
+  animation: bulle calc(2.8s * var(--lent, 1)) cubic-bezier(.2,.9,.3,1.3) forwards;
 }
 .bulle::after { content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #fffaf0; }
 @keyframes bulle { 0% { opacity: 0; transform: translate(-50%, -80%) scale(.6); } 12% { opacity: 1; transform: translate(-50%, -100%) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -115%); } }
@@ -913,7 +913,7 @@ body.pret .bouton-son { visibility: visible; animation: descend-son .6s .3s both
   padding: .3em .8em; border-radius: 999px;
   background: #fff; border: 2px solid var(--rose);
   font-size: clamp(13px, 2.5cqmin, 18px); font-weight: 500;
-  animation: pop-trait .45s cubic-bezier(.2,.9,.3,1.5) both;
+  animation: pop-trait calc(.5s * var(--lent, 1)) cubic-bezier(.2,.9,.3,1.5) both;
 }
 @keyframes pop-trait { from { opacity: 0; transform: scale(.4); } }
 .aspiration {
@@ -924,7 +924,7 @@ body.pret .bouton-son { visibility: visible; animation: descend-son .6s .3s both
 .jauges { list-style: none; display: grid; gap: 1.1cqmin; }
 .jauges li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 3.4em; gap: 1.4cqmin; align-items: center; font-size: clamp(12px, 2.4cqmin, 17px); position: relative; }
 .jauge { height: clamp(10px, 2cqmin, 15px); border-radius: 999px; background: #f0e2db; box-shadow: inset 0 2px 3px rgba(0,0,0,.08); overflow: hidden; }
-.jauge span { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #8fd18f, #4fa25a); transition: width 1s cubic-bezier(.3,.8,.3,1); }
+.jauge span { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #8fd18f, #4fa25a); transition: width calc(1.1s * var(--lent, 1)) cubic-bezier(.3,.8,.3,1); }
 .jauges li.max .jauge span { background: linear-gradient(90deg, #f6c766, #e98a9c, #c0505a); }
 .jauges .valeur { font-weight: 600; color: var(--sapin); text-align: right; font-variant-numeric: tabular-nums; }
 .jauges li.max .valeur { color: var(--violet); }
@@ -1121,8 +1121,8 @@ body.pret .bouton-son { visibility: visible; animation: descend-son .6s .3s both
   stroke-dasharray: 900; stroke-dashoffset: 900;
 }
 .sig-coeur { fill: #c0505a; transform-box: fill-box; transform-origin: center; transform: scale(0); }
-.feuille-signature.visible .sig-trace { animation: trace 2.4s .2s ease-in-out forwards, encre .8s 2.3s ease forwards; }
-.feuille-signature.visible .sig-coeur { animation: coeur-sig .6s 2.7s cubic-bezier(.2,.9,.3,1.6) forwards; }
+.feuille-signature.visible .sig-trace { animation: trace 3s .3s ease-in-out forwards, encre 1s 3.1s ease forwards; }
+.feuille-signature.visible .sig-coeur { animation: coeur-sig .7s 3.5s cubic-bezier(.2,.9,.3,1.6) forwards; }
 @keyframes trace { to { stroke-dashoffset: 0; } }
 @keyframes encre { to { fill: #7b2d4a; stroke-width: .4; } }
 @keyframes coeur-sig { to { transform: scale(1); } }
