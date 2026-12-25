@@ -718,6 +718,9 @@ function deverrouiller(r) {
   $("#vocal-titre").textContent = DATA.signature ? `Un petit mot ${de(DATA.signature)} 🎙️` : "Un petit mot pour toi 🎙️";
   $("#vocal-audio").removeAttribute("src");
   $("#voeu").textContent = contenu.voeu || "Que toutes les belles choses que tu attends te trouvent enfin cette année ✨";
+  const lv = $("#voeu").textContent.length;
+  $("#voeu").classList.toggle("long", lv > 80);
+  $("#voeu").classList.toggle("tres-long", lv > 150);
   preparerChanson();
 }
 
@@ -735,7 +738,8 @@ async function preparerFiche() {
   const f = { ...FICHE_DEFAUT, ...(contenu.fiche || {}) };
   $("#fiche-nom").textContent = actuelle.prenom;
   $("#fiche-humeur").textContent = f.humeur;
-  $("#fiche-aspiration").textContent = f.aspiration;
+  $("#fiche-aspiration").textContent = f.aspiration || "";
+  $("#fiche-aspiration").hidden = $("#fiche-aspiration-titre").hidden = !f.aspiration;
   $$(".annee-ici").forEach((e) => (e.textContent = annee));
   const traits = $("#fiche-traits");
   traits.innerHTML = "";

@@ -991,6 +991,8 @@ body.pret .bouton-son { visibility: visible; animation: descend-son .6s .3s both
   outline: 2px dashed rgba(192,80,90,.4); outline-offset: -8px;
 }
 .ticket .voeu { margin: 0 auto; }
+.ticket .voeu.long { font-size: clamp(17px, 4.6cqmin, 34px); max-width: 30ch; }
+.ticket .voeu.tres-long { font-size: clamp(15px, 3.6cqmin, 27px); max-width: 36ch; }
 #grattage {
   position: absolute; inset: 0; width: 100%; height: 100%;
   border-radius: 20px;

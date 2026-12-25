@@ -48,11 +48,13 @@ async function chiffrer(cle, donnees) {
 
 const fichierAmies = new URL("amies.json", RACINE);
 const config = JSON.parse(await readFile(fichierAmies, "utf8"));
+// amies « en attente » ("actif": false) : gardées dans amies.json mais pas encore sur le site
+const actives = config.amies.filter((a) => a.actif !== false);
 const urlSite = (process.argv[2] || "https://TON-SITE.vercel.app").replace(/\/+$/, "");
 
 // ---- Vérifications ----
 const objetsVus = new Set();
-for (const a of config.amies) {
+for (const a of actives) {
   if (!a.prenom || !a.message) throw new Error(`Il manque le prénom ou le message : ${JSON.stringify(a.prenom)}`);
   if (!OBJETS.includes(a.objet)) throw new Error(`Objet inconnu pour ${a.prenom} : "${a.objet}". Choix : ${OBJETS.join(", ")}`);
   if (objetsVus.has(a.objet)) throw new Error(`L'objet "${a.objet}" est attribué deux fois.`);
@@ -73,7 +75,7 @@ for (const a of config.amies) {
 for (const a of config.amies) {
   const g = graine(a.prenom);
   if (!Array.isArray(a.traits) || !a.traits.length) { a.traits = pioche(TRAITS, 3, g); ajoutes = true; }
-  if (!a.aspiration) { a.aspiration = pioche(ASPIRATIONS, 1, g + 1)[0]; ajoutes = true; }
+  if (a.aspiration === undefined) { a.aspiration = pioche(ASPIRATIONS, 1, g + 1)[0]; ajoutes = true; } // "" = pas d'aspiration
   if (!a.humeur) { a.humeur = pioche(HUMEURS, 1, g + 2)[0]; ajoutes = true; }
   if (!a.jauges || typeof a.jauges !== "object") {
     a.jauges = { "Fou rire": 85 + (g % 16), "Besoin de câlins": 75 + ((g >> 3) % 26), "Énergie pour l'année": 80 + ((g >> 5) % 21) };
@@ -91,7 +93,7 @@ await mkdir(dossierSouvenirs, { recursive: true });
 
 const lettres = [];
 let poidsTotal = 0;
-for (const a of config.amies) {
+for (const a of actives) {
   const sel = crypto.getRandomValues(new Uint8Array(16));
   const cle = await deriver(a.code, sel);
 
@@ -159,6 +161,6 @@ if (process.argv[2]) {
 // ---- À envoyer ----
 console.log(`\n✅ ${lettres.length} lettres chiffrées${poidsTotal ? ` · photos et vocaux : ${(poidsTotal / 1e6).toFixed(1)} Mo` : ""}\n`);
 console.log("À envoyer à chacune (lien + code) :\n");
-for (const a of config.amies)
+for (const a of actives)
   console.log(`  ${a.prenom.padEnd(13)} ${urlSite}/#${slugifier(a.prenom)}   code : ${a.code}`);
 console.log("");
